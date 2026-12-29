@@ -24,7 +24,9 @@ def check(root):
         for include in launch.iter("include"):
             assert not re.search(r"camera|usb_cam|gscam", include.get("file", "")), (path, "second device owner")
     for path in onboard.rglob("*"):
-        if not path.is_file() or (path.suffix not in (".cpp", ".hpp", ".h", ".py") and "scripts" not in path.parts):
+        if not path.is_file() or "__pycache__" in path.parts or path.suffix in (".pyc", ".pyo"):
+            continue
+        if path.suffix not in (".cpp", ".hpp", ".h", ".py") and "scripts" not in path.parts:
             continue
         text = path.read_text(encoding="utf-8")
         assert not re.search(r"v4l2src|VideoCapture|VIDIOC_|xgc2_camera_driver_node|xgc_(?:native_v4l2_rtp|ros_image_rtp)", text), path

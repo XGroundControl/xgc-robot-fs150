@@ -1,7 +1,7 @@
 schema: xgc2.product.v1
 id: xgc-fs150
 name: XGC FS150 Robot
-version: 0.2.0-14
+version: 0.2.0-15
 kind: mixed
 summary: Real FS150 robot onboard profile, documentation, and runtime dependency aggregation.
 groups:
@@ -72,4 +72,4 @@ release:
     xgc-mavlink-router: verify
     xgc-media-edge: optional
   apt_versions:
-    focal: 0.2.0-14
+    focal: 0.2.0-15
