@@ -1,8 +1,48 @@
 XGC FS150
 Copyright (c) 2026 XGC2 contributors
 
-The FS150 software retains the proprietary terms in LICENSE.
-The management-identity helper and the tests check_delivery.py and
-test_management_identity.py use LicenseRef-XGC-NonCommercial-1.0.
-The workspace entry points onboard/{autostart,sensors}/src/CMakeLists.txt
-come from catkin. See LICENSES/catkin-BSD.txt for their terms.
+The XGC Noncommercial Research and Education License 1.0 in LICENSE
+applies only to the original FS150 material listed below and copies of
+that material in the Debian packages. Previously granted rights remain
+in effect.
+
+  onboard/sensors/src/fs150_onboard_sensors/CMakeLists.txt
+  onboard/sensors/src/fs150_onboard_sensors/package.xml
+  onboard/sensors/src/fs150_onboard_sensors/config/media-sources.json
+  onboard/autostart/src/fs150_onboard_autostart/CMakeLists.txt
+  onboard/autostart/src/fs150_onboard_autostart/package.xml
+  onboard/autostart/src/fs150_onboard_autostart/config/onboard.env
+  onboard/autostart/src/fs150_onboard_autostart/scripts/management-identity
+  onboard/autostart/src/fs150_onboard_autostart/scripts/read-fcu-identity
+  onboard/autostart/src/fs150_onboard_autostart/scripts/start-communication
+  onboard/autostart/src/fs150_onboard_autostart/scripts/start-mavros
+  onboard/autostart/src/fs150_onboard_autostart/scripts/start-media-edge
+  onboard/autostart/src/fs150_onboard_autostart/scripts/wait-device
+  onboard/autostart/src/fs150_onboard_autostart/systemd/xgc2-fs150-mavlink-router.service
+  onboard/autostart/src/fs150_onboard_autostart/systemd/xgc2-fs150-mavros.service
+  onboard/autostart/src/fs150_onboard_autostart/systemd/xgc2-fs150-media-edge.service
+  onboard/communication/mavlink-router/router.conf
+  .xgc2/debian/xgc2-fs150-mavlink-router/postinst
+  .xgc2/debian/xgc2-fs150-mavlink-router/postrm
+  .xgc2/debian/xgc2-fs150-mavlink-router/prerm
+  tests/check_delivery.py
+  tests/test_management_identity.py
+  process-definitions/mavros-px4-physical.json
+
+The management-identity helper retains its original notice.
+Copyright (c) 2026 XGC Team
+
+The catkin workspace entry points retain their own BSD terms.
+See LICENSES/catkin-BSD.txt for the complete license.
+  onboard/autostart/src/CMakeLists.txt
+  onboard/sensors/src/CMakeLists.txt
+
+Third-party software, firmware, private algorithms, experimental material,
+site-specific configuration and user changes are outside this grant.
+Each retains its own terms. No rights are granted over third-party
+programs invoked by these files.
+
+For all other FS150 project material, the original terms remain:
+
+Proprietary.  This repository is public for integration visibility, but it does
+not grant redistribution or reuse rights beyond the project owner's intent.
