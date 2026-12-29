@@ -1,0 +1,27 @@
+#!/bin/sh
+set -e
+
+SERVICE="xgc2-fs150-mavlink-router.service"
+
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl daemon-reload >/dev/null 2>&1 || true
+  # dpkg also runs the outgoing package's postrm on upgrade.
+  # Keep operator enablement across remove/rename; disable units only on explicit purge
+  # when no replacement package still owns the installed unit file.
+  if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    systemctl reset-failed "${SERVICE}" >/dev/null 2>&1 || true
+  fi
+  if [ "$1" = "purge" ]; then
+    unit_path="/lib/systemd/system/$SERVICE"
+    if [ ! -e "$unit_path" ] && ! dpkg-query -S "$unit_path" >/dev/null 2>&1; then
+      systemctl disable "$SERVICE" >/dev/null 2>&1 || true
+    fi
+  fi
+fi
+
+if [ "$1" = "purge" ]; then
+  rm -rf /etc/xgc2/fs150-mavlink-router
+  rmdir /etc/xgc2 >/dev/null 2>&1 || true
+fi
+
+exit 0

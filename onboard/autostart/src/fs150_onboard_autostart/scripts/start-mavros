@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROS_DISTRO="${ROS_DISTRO:-noetic}"
+ROS_PREFIX="/opt/ros/${ROS_DISTRO}"
+if [[ -f "${ROS_PREFIX}/setup.bash" ]]; then
+  # shellcheck disable=SC1090
+  set +u
+  source "${ROS_PREFIX}/setup.bash"
+  set -u
+fi
+
+export ROS_MASTER_URI="${ROS_MASTER_URI:-http://127.0.0.1:11311}"
+export ROS_IP="${ROS_IP:-127.0.0.1}"
+
+HERE="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+FCU_URL="${FCU_URL:-udp://:14551@127.0.0.1:14561}"
+expected="$(python3 "${HERE}/management-identity")"
+TGT_SYSTEM="$(python3 "${HERE}/read-fcu-identity" --expected "$expected")"
+TGT_COMPONENT="${MAV_COMP_ID:-1}"
+
+echo "xgc2 fs150 mavros: ${FCU_URL} sys=${TGT_SYSTEM} via official mavros/px4.launch"
+exec roslaunch mavros px4.launch \
+  gcs_url:="" \
+  fcu_url:="${FCU_URL}" \
+  tgt_system:="${TGT_SYSTEM}" \
+  tgt_component:="${TGT_COMPONENT}"

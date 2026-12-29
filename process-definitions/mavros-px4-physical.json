@@ -1,0 +1,88 @@
+{
+  "apiVersion": "xgc.execution.process/v1",
+  "definitions": [
+    {
+      "id": "mavros-px4-physical",
+      "version": "2.0.0",
+      "label": "MAVROS for a physical PX4 vehicle",
+      "description": "MAVROS for a physical PX4 controller. Supply the endpoint for the selected aircraft. Check mavros/state for connectivity.",
+      "parameters": {
+        "properties": {
+          "fcuUrl": {
+            "type": "string",
+            "description": "MAVLink endpoint of the physical flight controller (udp://, tcp://, or serial://)"
+          },
+          "gcsUrl": {
+            "type": "string",
+            "description": "Optional MAVLink bridge for a ground station; empty disables the bridge",
+            "default": ""
+          },
+          "mavSystemId": {
+            "type": "integer",
+            "description": "Target MAVLink system ID",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 245
+          },
+          "namespace": {
+            "type": "string",
+            "description": "Relative per-robot ROS namespace",
+            "default": "uav1"
+          },
+          "rosRuntimePrefix": {
+            "type": "string",
+            "description": "Trusted ROS runtime; the execution user's XGC overlay is discovered automatically",
+            "default": "/opt/ros/noetic",
+            "fixedOnly": true,
+            "x-xgc-path-kind": "directory",
+            "enum": [
+              "/opt/ros/noetic"
+            ]
+          },
+          "rosMasterUri": {
+            "type": "string"
+          },
+          "rosIp": {
+            "type": "string",
+            "default": "127.0.0.1"
+          }
+        },
+        "required": [
+          "rosMasterUri",
+          "fcuUrl"
+        ]
+      },
+      "command": {
+        "executable": "roslaunch",
+        "args": [
+          "--wait",
+          "mavros",
+          "px4.launch",
+          "fcu_url:=${fcuUrl}",
+          "gcs_url:=${gcsUrl}",
+          "tgt_system:=${mavSystemId}",
+          "tgt_component:=1"
+        ],
+        "env": {
+          "ROS_MASTER_URI": "${rosMasterUri}",
+          "ROS_NAMESPACE": "${namespace}",
+          "ROS_IP": "${rosIp}",
+          "ROS_HOSTNAME": ""
+        }
+      },
+      "setupFiles": [
+        "${rosRuntimePrefix}/setup.bash"
+      ],
+      "readiness": {
+        "kind": "none"
+      },
+      "stop": {
+        "graceMs": 8000
+      },
+      "logs": {
+        "maxBytes": 1048576,
+        "files": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+XGC FS150 — xgc-fs150
+Copyright (c) 2026 XGC2 contributors
+Management helper
+Copyright (c) 2026 XGC Team
+
+Covered FS150 material
+  The original sensor and autostart packages in the installed profile,
+  including their configuration, scripts and service units listed in
+  the source NOTICE, the supplied router.conf and their runtime copies.
+  The catkin workspace entry points are licensed separately below.
+
+Other FS150 project material
+License: Proprietary
+Proprietary.  This repository is public for integration visibility, but it does
+not grant redistribution or reuse rights beyond the project owner's intent.
+
+Original supplier files only. Third-party material and local changes
+retain their own terms.
+
+catkin workspace toplevel
+
+The package contains byte-identical copies of catkin/cmake/toplevel.cmake at:
+  /opt/xgc2/robots/fs150/onboard/autostart/src/CMakeLists.txt
+  /opt/xgc2/robots/fs150/onboard/sensors/src/CMakeLists.txt
+
+Catkin authors include Troy Straszheim, Morten Kjaergaard, Brian Gerkey,
+Dirk Thomas, Michael Carroll and Tully Foote.
+
+Catkin BSD license full text:
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+ * Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above
+   copyright notice, this list of conditions and the following
+   disclaimer in the documentation and/or other materials provided
+   with the distribution.
+ * Neither the name of copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived
+   from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+License: LicenseRef-XGC-NonCommercial-1.0
+
+XGC Noncommercial Research and Education License 1.0
+SPDX-License-Identifier: LicenseRef-XGC-NonCommercial-1.0
+
+1. Scope
+
+This license applies only to material expressly identified as covered by
+this license by its copyright holder. It does not change any license on
+third-party material, any rights previously granted, or any rights that
+cannot be limited under applicable law.
+
+2. Permission
+
+Each holder of copyright in the covered material grants you a nonexclusive,
+worldwide, royalty-free copyright license to use, copy, study, modify,
+and redistribute the covered material in source or executable form solely
+for noncommercial research, teaching, learning, evaluation and reproduction
+of research results. All permission is subject to the conditions below.
+
+3. Noncommercial purposes only
+
+Use for commercial advantage or monetary compensation requires separate
+prior written authorization from the relevant rights holders. This includes
+commercial product development, commercial production or operations,
+integration in a commercial offering, paid services and research performed
+under a commercial development contract. These conditions apply to modified
+and unmodified versions regardless of the type of organization using them.
+
+4. Redistribution
+
+Preserve the copyright and attribution notices, provide this license with
+every copy you redistribute, identify your changes, and keep the covered
+material under these terms. Do not imply endorsement by the rights holders.
+No trademark rights are granted. Material licensed separately remains under
+its own terms.
+
+5. Reservation and disclaimer
+
+All other rights are reserved. To the extent permitted by law, the material
+is provided as is, without express or implied warranties, including fitness
+for a particular purpose, merchantability and noninfringement. To the extent
+permitted by law, the rights holders are not liable for claims or damages
+arising from use of the material.

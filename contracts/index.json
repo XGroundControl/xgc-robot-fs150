@@ -1,0 +1,36 @@
+{
+  "schema": "xgc.interfaces.v1",
+  "owner": "xgc-fs150",
+  "provides": [],
+  "consumes": [
+    {
+      "id": "media-edge.capture",
+      "major": 1,
+      "owner": "xgc-media-edge",
+      "minimum": "xgc-media-edge",
+      "phases": [
+        "launch",
+        "optional"
+      ],
+      "surface": "process",
+      "install": "optional",
+      "release": "none",
+      "callsite": "onboard/autostart/src/fs150_onboard_autostart/scripts/start-media-edge",
+      "test": ".xgc2/scripts/check_installed_package.sh"
+    },
+    {
+      "id": "mavlink.router",
+      "major": 1,
+      "owner": "xgc-mavlink-router",
+      "minimum": "xgc-mavlink-router",
+      "phases": [
+        "runtime"
+      ],
+      "surface": "cli",
+      "install": "required",
+      "release": "verify",
+      "callsite": "onboard/autostart/src/fs150_onboard_autostart/scripts/start-communication",
+      "test": ".xgc2/scripts/check_installed_package.sh"
+    }
+  ]
+}

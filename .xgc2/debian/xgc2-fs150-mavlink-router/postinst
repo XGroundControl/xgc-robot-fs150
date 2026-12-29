@@ -1,0 +1,31 @@
+#!/bin/sh
+set -e
+
+systemd_running() {
+  [ -d /run/systemd/system ]
+}
+
+write_retract_pin() {
+  mkdir -p /etc/apt/preferences.d
+  # apt ignores preferences.d names with extra dots (not .pref).
+  rm -f /etc/apt/preferences.d/xgc2-fs150-retract-0.1.0-20
+  cat > /etc/apt/preferences.d/xgc2-fs150-retract-20 <<'EOF'
+Package: xgc2-fs150-mavlink-router
+Pin: version 0.1.0-20
+Pin-Priority: -1
+
+Package: xgc2-fs150
+Pin: version 0.1.0-20
+Pin-Priority: -1
+EOF
+}
+
+if [ "$1" = "configure" ] && command -v systemctl >/dev/null 2>&1; then
+  systemctl daemon-reload >/dev/null 2>&1 || true
+  write_retract_pin
+
+  # Installing or upgrading files never changes running services or boot choices.
+  # Explicit activation through tool-scripts owns legacy-router takeover.
+fi
+
+exit 0

@@ -1,0 +1,75 @@
+schema: xgc2.product.v1
+id: xgc-fs150
+name: XGC FS150 Robot
+version: 0.2.0-14
+kind: mixed
+summary: Real FS150 robot onboard profile, documentation, and runtime dependency aggregation.
+groups:
+- robotics
+- fs150
+apt:
+  distribution: focal
+  install:
+  - xgc-fs150
+  - xgc-fs150-mavlink-router
+  packages:
+  - xgc-fs150
+  - xgc-fs150-mavlink-router
+  - xgc-fs150-process-definitions
+  depends:
+  - python3
+  - ros-noetic-ros-base
+  - ros-noetic-mavros
+  - ros-noetic-mavros-extras
+  - ros-noetic-vrpn-client-ros
+  - xgc-mavlink-router (>= 3.0.0-14+focal)
+  recommends:
+  - htop
+  - i2c-tools
+  - iproute2
+  - net-tools
+  - python3-pip
+  - socat
+  - tmux
+  - usbutils
+  - xgc-media-edge (>= 0.7.0-1~focal)
+  - gstreamer1.0-tools
+  - gstreamer1.0-plugins-good
+  - gstreamer1.0-plugins-ugly
+usage:
+  install: 'sudo apt update
+
+    sudo apt install xgc-fs150 xgc-fs150-mavlink-router
+
+    '
+  smoke_test: |
+    dpkg -s xgc-fs150-mavlink-router
+    test -f /etc/xgc2/fs150-mavlink-router/router.conf
+    test -f /lib/systemd/system/xgc2-fs150-mavlink-router.service
+    ! dpkg -L xgc-fs150-mavlink-router | grep -E 'mavros|mocap|media-edge|/opt/xgc2/robots'
+  notes: The ROS Noetic and XGC2 APT sources must be configured before installing
+    this package.
+ownership:
+  paths:
+  - /opt/xgc2/robots/fs150
+  - /usr/share/doc/xgc-fs150
+  - /usr/share/doc/xgc-fs150-process-definitions
+  - /etc/xgc2/fs150-mavlink-router
+  - /etc/apt/preferences.d/xgc2-fs150-retract-20
+  - /etc/xgc2/fs150/onboard.env
+  - /usr/lib/xgc2/fs150/autostart
+  - /lib/systemd/system/xgc2-fs150-mavlink-router.service
+  - /usr/share/doc/xgc-fs150-mavlink-router
+  - /usr/share/xgc2/process-definitions/mavros-px4-physical.json
+  - /lib/systemd/system/xgc2-fs150-mavros.service
+  - /lib/systemd/system/xgc2-fs150-media-edge.service
+release:
+  repository: XGroundControl/xgc-robot-fs150
+  ref: main
+  ci_workflow: ci.yml
+  workflow: release.yml
+  dependency_policy:
+    xgc-mavlink-router: verify
+    xgc-media-edge: optional
+  apt_versions:
+    focal: 0.2.0-14

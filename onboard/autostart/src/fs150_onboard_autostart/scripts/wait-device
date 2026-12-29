@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Only an explicit kernel report for this exact serial line is conclusive.
+# USB serial adapters and PTYs do not belong to the 8250 driver table.
+unknown_uart() {
+  local node="$1" number line type rest
+  [[ "$node" =~ ^/dev/ttyS([0-9]+)$ ]] || return 1
+  number="${BASH_REMATCH[1]}:"
+  while read -r line type rest; do
+    if [[ "$line" == "$number" ]]; then
+      [[ "$type" == uart:unknown ]]
+      return
+    fi
+  done
+  return 1
+}
+
+wait_device() {
+  local path="${1:-}" timeout="${2:-60}" node deadline
+  if [[ -z "$path" || ! "$timeout" =~ ^[0-9]+$ ]]; then
+    echo "usage: wait-device PATH [TIMEOUT_SEC]" >&2
+    return 2
+  fi
+  deadline=$((SECONDS + 10#$timeout))
+  while :; do
+    if [[ -c "$path" ]] && node="$(readlink -f -- "$path")"; then
+      if [[ "$node" =~ ^/dev/ttyS[0-9]+$ && -r /proc/tty/driver/serial ]] &&
+          unknown_uart "$node" </proc/tty/driver/serial; then
+        echo "MAVLink router skipped: $node has uart:unknown (no UART controller); check UART_DEVICE and restart after it is available" >&2
+        return 77
+      fi
+      if [[ "$node" != /dev/pts/[0-9]* && ! -d "/sys/class/tty/${node##*/}" ]]; then
+        echo "not a TTY device: $path" >&2
+        return 1
+      fi
+      # This is only a precondition. The router itself opens and configures it.
+      return 0
+    fi
+    if [[ -e "$path" && ! -c "$path" ]]; then
+      echo "not a character device: $path" >&2
+      return 1
+    fi
+    (( SECONDS < deadline )) || break
+    sleep 0.2
+  done
+  echo "device did not appear: $path" >&2
+  return 1
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  wait_device "$@"
+fi

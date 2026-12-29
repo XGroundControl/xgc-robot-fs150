@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-XGC-NonCommercial-1.0
+"""Resolve the expected FS150 system ID without contacting the controller."""
+import ipaddress
+import json
+import os
+import subprocess
+import sys
+
+
+def resolve(interfaces, selected="", declared=""):
+    addresses = set()
+    for interface in interfaces:
+        for entry in interface["addr_info"]:
+            if entry["family"] != "inet" or entry["scope"] != "global":
+                continue
+            if entry.get("tentative") or entry.get("dadfailed"):
+                continue
+            address = ipaddress.IPv4Address(entry["local"])
+            if address.is_loopback or address.is_link_local or address.is_multicast or address.is_unspecified:
+                continue
+            addresses.add((address, entry["prefixlen"]))
+
+    if selected:
+        target = ipaddress.IPv4Address(selected)
+        addresses = {pair for pair in addresses if pair[0] == target}
+    if len(addresses) != 1:
+        raise ValueError("Select one active management address with FS150_MANAGEMENT_IP")
+    address, prefix = addresses.pop()
+    # FS150 numbering reserves the first ten host addresses in a /24.
+    host = address.packed[-1]
+    if prefix != 24 or not 11 <= host <= 254:
+        raise ValueError("Expected an FS150 management address with host number 11 through 254 in a /24")
+    expected = host - 10
+    if declared and declared != str(expected):
+        raise ValueError("MAV_SYS_ID conflicts with the management address")
+    return expected
+
+
+def main():
+    raw = subprocess.check_output(
+        ["ip", "-j", "-4", "address", "show", "up", "scope", "global"], timeout=5)
+    print(resolve(json.loads(raw), os.environ.get("FS150_MANAGEMENT_IP", ""),
+                  os.environ.get("MAV_SYS_ID", "")))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        sys.exit("Cannot verify the FS150 management address: " + str(exc))
