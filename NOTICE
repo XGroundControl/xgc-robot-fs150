@@ -1,0 +1,8 @@
+XGC FS150
+Copyright (c) 2026 XGC2 contributors
+
+The FS150 software retains the proprietary terms in LICENSE.
+The management-identity helper and the tests check_delivery.py and
+test_management_identity.py use LicenseRef-XGC-NonCommercial-1.0.
+The workspace entry points onboard/{autostart,sensors}/src/CMakeLists.txt
+come from catkin. See LICENSES/catkin-BSD.txt for their terms.

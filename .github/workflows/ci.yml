@@ -1,0 +1,105 @@
+name: ci
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  compliance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check native camera ownership
+        run: |
+          python3 tests/check_delivery.py
+          python3 tests/test_management_identity.py
+          python3 tests/check_camera_rules.py
+          python3 tests/check_install_contract.py
+          python3 tests/check_wait_device.py
+          python3 tests/check_onboard_mavros_topology.py
+          python3 -m unittest discover -s tests -p test_mavros_identity.py -v
+  build-debs:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+
+      - name: Run metadata and shell checks
+        run: |
+          set -euo pipefail
+          git diff --check HEAD
+          bash -n .xgc2/scripts/package_deb.sh
+          bash -n .xgc2/scripts/build_deb_in_docker.sh
+          bash -n .xgc2/scripts/check_installed_package.sh
+          bash -n .xgc2/debian/xgc2-fs150-mavlink-router/postinst
+          bash -n .xgc2/debian/xgc2-fs150-mavlink-router/prerm
+          bash -n .xgc2/debian/xgc2-fs150-mavlink-router/postrm
+          bash -n onboard/autostart/src/fs150_onboard_autostart/scripts/wait-device
+          bash -n onboard/autostart/src/fs150_onboard_autostart/scripts/start-communication
+          bash -n onboard/autostart/src/fs150_onboard_autostart/scripts/start-mavros
+          bash -n onboard/autostart/src/fs150_onboard_autostart/scripts/start-media-edge
+          python3 - <<'PY'
+          from pathlib import Path
+          assert not Path("onboard/communication/src/fs150_mocap").exists()
+          assert not Path("onboard/autostart/src/fs150_onboard_autostart/scripts/start-mocap").exists()
+          PY
+
+
+      - name: Build and install-check deb package
+        run: |
+          set -euo pipefail
+          .xgc2/scripts/build_deb_in_docker.sh \
+            --work-dir "$RUNNER_TEMP/xgc2-fs150-all" \
+            --output-dir "$GITHUB_WORKSPACE/debs"
+
+      - name: Test configuration metadata and isolated upgrades
+        run: python3 .xgc2/scripts/test_configuration_upgrade.py debs/xgc-fs150-mavlink-router_*_all.deb
+
+      - name: Create trusted build manifest
+        run: |
+          for architecture in amd64 arm64; do
+            python3 .xgc2/scripts/xgc2_artifact_manifest.py build \
+              --deb-dir debs \
+              --output-dir .ci/build-manifests \
+              --product xgc-fs150 \
+              --product-version "$(awk -F': *' '/^version:/ {print $2; exit}' .xgc2/product.yml)" \
+              --distribution focal \
+              --architecture "$architecture" \
+              --source-sha "$GITHUB_SHA" \
+              --ci-run-id "$GITHUB_RUN_ID" \
+              --ci-workflow "$GITHUB_WORKFLOW" \
+              --ci-workflow-ref "$GITHUB_WORKFLOW_REF"
+          done
+
+      - name: Upload deb artifacts
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: github.event_name == 'push'
+        with:
+          name: xgc-fs150-debs-all
+          path: |
+            debs/*.deb
+            .ci/build-manifests/*.json
+          retention-days: 14
+          include-hidden-files: true
